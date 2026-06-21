@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Environment and local data
+.env
+.env.*
+!.env.example
+*.local
+*.log
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Prisma
+database/prisma/dev.db
+database/prisma/dev.db-journal
+
+# Temporary files
+tmp/
+.cache/

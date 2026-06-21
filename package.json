@@ -1,0 +1,38 @@
+{
+  "name": "novel-world-builder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Knowledge management platform for building large fictional universes.",
+  "license": "MIT",
+  "packageManager": "pnpm@11.8.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=11.0.0"
+  },
+  "scripts": {
+    "build": "pnpm build:shared && pnpm --filter @novel-world-builder/api build && pnpm --filter @novel-world-builder/web build",
+    "build:shared": "pnpm --filter @novel-world-builder/shared build",
+    "dev": "pnpm build:shared && pnpm --parallel --filter @novel-world-builder/api --filter @novel-world-builder/web dev",
+    "dev:api": "pnpm build:shared && pnpm --filter @novel-world-builder/api dev",
+    "dev:web": "pnpm build:shared && pnpm --filter @novel-world-builder/web dev",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "pnpm build:shared && pnpm -r --if-present typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @novel-world-builder/database db:generate",
+    "db:migrate": "pnpm --filter @novel-world-builder/database db:migrate",
+    "db:deploy": "pnpm --filter @novel-world-builder/database db:deploy",
+    "db:studio": "pnpm --filter @novel-world-builder/database db:studio",
+    "db:seed": "pnpm --filter @novel-world-builder/database db:seed",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^16.5.0",
+    "prettier": "^3.7.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.50.0"
+  }
+}

@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DocumentType {
+  ENDGAME
+  WORLD_RULES
+  MASTER_PLAN
+  TIMELINE
+  CHARACTER
+  PLANET
+  NATION
+  FACTION
+  DEITY
+  ARC
+  NOTE
+  IDEA
+  LOCATION
+  ITEM
+}
+
+enum RelationType {
+  BELONGS_TO
+  FRIEND_OF
+  ENEMY_OF
+  MEMBER_OF
+  CREATED_BY
+  LOCATED_IN
+  APPEARS_IN
+}
+
+model Novel {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  documents   Document[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([updatedAt])
+}
+
+model Document {
+  id            String            @id @default(cuid())
+  novelId       String
+  novel         Novel             @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  title         String
+  slug          String
+  type          DocumentType
+  content       String            @default("")
+  summary       String?
+  metadata      Json              @default("{}")
+  sourceLinks   DocumentLink[]    @relation("SourceDocument")
+  targetLinks   DocumentLink[]    @relation("TargetDocument")
+  versions      DocumentVersion[]
+  documentTags  DocumentTag[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([novelId, slug])
+  @@index([novelId, type])
+  @@index([title])
+  @@index([updatedAt])
+}
+
+model DocumentLink {
+  id               String       @id @default(cuid())
+  sourceDocumentId String
+  sourceDocument   Document     @relation("SourceDocument", fields: [sourceDocumentId], references: [id], onDelete: Cascade)
+  targetDocumentId String
+  targetDocument   Document     @relation("TargetDocument", fields: [targetDocumentId], references: [id], onDelete: Cascade)
+  relationType     RelationType
+  metadata         Json         @default("{}")
+  createdAt        DateTime     @default(now())
+
+  @@unique([sourceDocumentId, targetDocumentId, relationType])
+  @@index([sourceDocumentId])
+  @@index([targetDocumentId])
+}
+
+model DocumentVersion {
+  id              String   @id @default(cuid())
+  documentId      String
+  document        Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  contentSnapshot String
+  metadataSnapshot Json    @default("{}")
+  createdAt       DateTime @default(now())
+
+  @@index([documentId, createdAt])
+}
+
+model Tag {
+  id           String        @id @default(cuid())
+  name         String
+  slug         String        @unique
+  documentTags DocumentTag[]
+  createdAt    DateTime      @default(now())
+
+  @@index([name])
+}
+
+model DocumentTag {
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  tagId      String
+  tag        Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([documentId, tagId])
+  @@index([tagId])
+}
